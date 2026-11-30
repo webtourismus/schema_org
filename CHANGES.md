@@ -1,5 +1,11 @@
 # Changes
 
+## 1.6.1
+
+- llms.txt: the booking link of rooms and packages showed "Buch" instead of
+  "Buchen" in German, because Drupal's translation of "Book" (the book
+  module) was used. The string now has its own context.
+
 ## 1.6.0
 
 - The booking URL is translatable in the "Translate schema.org" tab. Before,

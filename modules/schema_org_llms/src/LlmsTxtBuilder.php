@@ -290,7 +290,7 @@ class LlmsTxtBuilder {
       $details[] = $this->t('category: @categories', ['@categories' => implode(', ', (array) $offer['category'])]);
     }
     if (!empty($offer['url']) && $offer['url'] !== $this->nodeUrl($node, $cacheability)) {
-      $details[] = $this->link((string) $this->t('Book'), (string) $offer['url']);
+      $details[] = $this->link((string) $this->t('Book', [], ['context' => 'schema.org booking action']), (string) $offer['url']);
     }
     return array_map('strval', $details);
   }
