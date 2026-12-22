@@ -70,7 +70,8 @@ class LlmsTxtBuilder {
     }
 
     $isLodging = $this->graphBuilder->isLodgingBusiness();
-    $this->addSection($lines, (string) ($isLodging ? $this->t('Hotel') : $this->t('About us')), $this->buildHotelFacts($hotel));
+    $businessType = (string) $settings->get('business_type');
+    $this->addSection($lines, $this->factsTitle($businessType, $isLodging), $this->buildHotelFacts($hotel));
 
     $pageBundles = $this->getPageTypeBundles();
     // Rooms, packages and hotel areas only exist for lodging businesses.
@@ -79,7 +80,7 @@ class LlmsTxtBuilder {
       foreach ($this->loadNodes($settings->get('room_bundles') ?? [], NULL, $cacheability) as $node) {
         $roomItems[] = $this->buildRoomItem($node, $cacheability);
       }
-      $this->addSection($lines, (string) $this->t('Rooms'), $roomItems);
+      $this->addSection($lines, $this->roomsTitle($businessType), $roomItems);
 
       $packageItems = [];
       foreach ($this->loadNodes($settings->get('offer_bundles') ?? [], NULL, $cacheability) as $node) {
@@ -176,9 +177,89 @@ class LlmsTxtBuilder {
       $facts[] = $this->link((string) $this->t('Map'), (string) $hotel['hasMap']);
     }
     foreach ((array) ($hotel['sameAs'] ?? []) as $profile) {
-      $facts[] = $this->link((string) parse_url((string) $profile, PHP_URL_HOST), (string) $profile);
+      $facts[] = $this->link($this->profileName((string) $profile), (string) $profile);
     }
     return array_map('strval', $facts);
+  }
+
+  /**
+   * Gets the title of the facts section for the business type.
+   */
+  protected function factsTitle(string $businessType, bool $isLodging): string {
+    return (string) match (TRUE) {
+      !$isLodging => $this->t('About us'),
+      in_array($businessType, ['Hotel', 'Resort', 'Motel'], TRUE) => $this->t('Hotel'),
+      default => $this->t('Accommodation', [], ['context' => 'llms.txt section']),
+    };
+  }
+
+  /**
+   * Gets the title of the rooms section for the business type.
+   */
+  protected function roomsTitle(string $businessType): string {
+    return (string) match ($businessType) {
+      'VacationRental' => $this->t('Apartments', [], ['context' => 'llms.txt section']),
+      'Campground' => $this->t('Accommodation options', [], ['context' => 'llms.txt section']),
+      default => $this->t('Rooms'),
+    };
+  }
+
+  /**
+   * Gets a readable name of a profile URL, e.g. "Instagram".
+   */
+  protected function profileName(string $url): string {
+    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+    $host = (string) preg_replace('/^(www|m|de|en)\./', '', $host);
+    $names = [
+      'facebook.com' => 'Facebook',
+      'fb.com' => 'Facebook',
+      'instagram.com' => 'Instagram',
+      'youtube.com' => 'YouTube',
+      'youtu.be' => 'YouTube',
+      'linkedin.com' => 'LinkedIn',
+      'tiktok.com' => 'TikTok',
+      'pinterest.com' => 'Pinterest',
+      'pinterest.at' => 'Pinterest',
+      'x.com' => 'X',
+      'twitter.com' => 'X',
+      'threads.net' => 'Threads',
+      'tripadvisor.com' => 'Tripadvisor',
+      'tripadvisor.at' => 'Tripadvisor',
+      'tripadvisor.de' => 'Tripadvisor',
+      'holidaycheck.at' => 'HolidayCheck',
+      'holidaycheck.de' => 'HolidayCheck',
+      'holidaycheck.ch' => 'HolidayCheck',
+      'booking.com' => 'Booking.com',
+      'g.page' => 'Google',
+      'maps.app.goo.gl' => 'Google Maps',
+      'vimeo.com' => 'Vimeo',
+      'wikipedia.org' => 'Wikipedia',
+      'wikidata.org' => 'Wikidata',
+    ];
+    if (isset($names[$host])) {
+      return $names[$host];
+    }
+    // Subdomains like "at.tripadvisor.com" or "de.wikipedia.org".
+    foreach ($names as $domain => $name) {
+      if (str_ends_with($host, '.' . $domain)) {
+        return $name;
+      }
+    }
+    return $host !== '' ? $host : $url;
+  }
+
+  /**
+   * Formats a price for the current language, e.g. "35,00" in German.
+   */
+  protected function formatPrice(string|int|float $price): string {
+    if (!is_numeric($price)) {
+      return (string) $price;
+    }
+    $langcode = $this->languageManager->getCurrentLanguage(LanguageInterface::TYPE_CONTENT)->getId();
+    // Languages that write a decimal point; most European languages use a
+    // decimal comma.
+    $point = in_array(substr($langcode, 0, 2), ['en', 'ja', 'zh', 'ko', 'he', 'th', 'ga', 'mt'], TRUE);
+    return number_format((float) $price, 2, $point ? '.' : ',', $point ? ',' : '.');
   }
 
   /**
@@ -261,7 +342,7 @@ class LlmsTxtBuilder {
     if (isset($offer['price'])) {
       $unit = $offer['priceSpecification']['unitText'] ?? '';
       $details[] = trim((string) $this->t('from @price @currency @unit', [
-        '@price' => $offer['price'],
+        '@price' => $this->formatPrice($offer['price']),
         '@currency' => $offer['priceCurrency'] ?? '',
         '@unit' => $unit,
       ]));

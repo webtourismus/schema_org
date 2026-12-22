@@ -32,6 +32,18 @@ msgstr "Über uns"
 msgid "Rooms"
 msgstr "Zimmer"
 
+msgctxt "llms.txt section"
+msgid "Accommodation"
+msgstr "Unterkunft"
+
+msgctxt "llms.txt section"
+msgid "Apartments"
+msgstr "Ferienwohnungen"
+
+msgctxt "llms.txt section"
+msgid "Accommodation options"
+msgstr "Unterkünfte"
+
 msgid "Packages"
 msgstr "Pauschalen"
 

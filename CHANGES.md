@@ -1,5 +1,17 @@
 # Changes
 
+## 1.6.2
+
+- llms.txt: section titles follow the type of business. Vacation rentals
+  get "Accommodation" and "Apartments" instead of "Hotel" and "Rooms",
+  campgrounds "Accommodation" and "Accommodation options". Hotels, resorts
+  and motels keep "Hotel" and "Rooms". The new titles have their own
+  translation context.
+- llms.txt: profile links (sameAs) show the name of the platform, e.g.
+  "Instagram" or "Tripadvisor", instead of the host name.
+- llms.txt: prices use the decimal separator of the language, e.g.
+  "35,00 EUR" in German. The JSON-LD keeps the schema.org format.
+
 ## 1.6.1
 
 - llms.txt: the booking link of rooms and packages showed "Buch" instead of
