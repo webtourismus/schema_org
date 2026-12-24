@@ -1,5 +1,11 @@
 # Changes
 
+## 1.6.3
+
+- llms.txt: singular for one guest, "1 person" ("1 Person") instead of
+  "1 persons". The German texts are plural translations now, import them
+  with `drush locale:import` (see README).
+
 ## 1.6.2
 
 - llms.txt: section titles follow the type of business. Vacation rentals

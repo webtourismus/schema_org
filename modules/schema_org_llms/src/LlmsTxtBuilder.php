@@ -274,12 +274,12 @@ class LlmsTxtBuilder {
     }
     if (isset($room['occupancy'])) {
       $occupancy = $room['occupancy'];
+      $count = (int) ($occupancy['value'] ?? $occupancy['maxValue']);
       $details[] = isset($occupancy['maxValue']) && ($occupancy['maxValue'] ?? NULL) !== ($occupancy['value'] ?? NULL)
-        ? $this->t('@count persons, max. @max', [
-          '@count' => $occupancy['value'] ?? $occupancy['maxValue'],
+        ? $this->formatPlural($count, '1 person, max. @max', '@count persons, max. @max', [
           '@max' => $occupancy['maxValue'],
         ])
-        : $this->t('@count persons', ['@count' => $occupancy['value'] ?? $occupancy['maxValue']]);
+        : $this->formatPlural($count, '1 person', '@count persons');
     }
     if (isset($room['floorSize']['value'])) {
       $details[] = $this->t('@size m²', ['@size' => $room['floorSize']['value']]);
